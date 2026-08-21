@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escudo Cibernético</title>
+    <style>
+        /* =========================================
+           ENCAPSULAMIENTO CSS: Todo usa el prefijo .ed-
+           ========================================= */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;700&display=swap');
+
+        .ed-wrapper {
+            --bg-dark: #090a0f;
+            --panel-bg: #151823;
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #ff00ea;
+            --alert-red: #ff3333;
+            --warn-yellow: #ffcc00;
+            --safe-green: #00ff66;
+            --text-main: #e0e6ed;
+            
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .ed-container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--panel-bg);
+            border: 1px solid #2a2e45;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* HEADER */
+        .ed-header {
+            text-align: center;
+            padding: 25px 20px;
+            border-bottom: 2px solid #2a2e45;
+            background: linear-gradient(180deg, #11131c 0%, #151823 100%);
+        }
+        .ed-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--neon-cyan);
+            margin: 0 0 5px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
+        }
+        .ed-subtitle {
+            font-size: 14px;
+            color: #8892b0;
+            margin: 0;
+        }
+
+        /* PESTAÑAS */
+        .ed-tabs {
+            display: flex;
+            background: #0f111a;
+        }
+        .ed-tab-btn {
+            flex: 1;
+            padding: 15px 10px;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: #8892b0;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        .ed-tab-btn:hover {
+            color: var(--neon-cyan);
+            background: rgba(0, 243, 255, 0.05);
+        }
+        .ed-tab-btn.ed-active {
+            color: var(--neon-cyan);
+            border-bottom: 3px solid var(--neon-cyan);
+            background: rgba(0, 243, 255, 0.05);
+        }
+
+        /* CONTENEDOR DE PESTAÑAS */
+        .ed-content-area {
+            padding: 30px;
+            min-height: 450px;
+        }
+        .ed-tab-content {
+            display: none;
+            animation: ed-fade-in 0.4s ease forwards;
+        }
+        .ed-tab-content.ed-active {
+            display: block;
+        }
+
+        @keyframes ed-fade-in {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* SIMULADOR */
+        .ed-arena {
+            position: relative;
+            height: 200px;
+            background: #090a0f;
+            border: 1px solid #2a2e45;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        /* Gráfico del Servidor Central */
+        .ed-server {
+            width: 80px;
+            height: 100px;
+            background: #1e2233;
+            border: 2px solid #495175;
+            border-radius: 8px;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            align-items: center;
+        }
+        .ed-server-light {
+            width: 40%;
+            height: 4px;
+            background: #495175;
+            border-radius: 2px;
+        }
+
+        /* El Escudo */
+        .ed-shield {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 2px dashed #495175;
+            z-index: 3;
+            transition: all 0.5s ease;
+        }
+
+        /* Estados del Escudo */
+        .ed-shield-weak {
+            border: 2px dashed var(--alert-red);
+            box-shadow: inset 0 0 20px rgba(255, 51, 51, 0.2), 0 0 20px rgba(255, 51, 51, 0.2);
+            animation: ed-pulse-fast 0.5s infinite;
+        }
+        .ed-shield-medium {
+            border: 3px solid var(--warn-yellow);
+            box-shadow: inset 0 0 30px rgba(255, 204, 0, 0.3), 0 0 30px rgba(255, 204, 0, 0.3);
+            animation: ed-shake 0.5s infinite;
+        }
+        .ed-shield-strong {
+            border: 4px solid var(--neon-cyan);
+            background: rgba(0, 243, 255, 0.1);
+            box-shadow: inset 0 0 40px rgba(0, 243, 255, 0.4), 0 0 40px rgba(0, 243, 255, 0.4);
+            animation: ed-pulse-glow 2s infinite;
+        }
+
+        @keyframes ed-pulse-fast {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+        @keyframes ed-shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            50% { transform: translateX(3px); }
+            75% { transform: translateX(-3px); }
+            100% { transform: translateX(0); }
+        }
+        @keyframes ed-pulse-glow {
+            0% { box-shadow: inset 0 0 20px rgba(0, 243, 255, 0.2), 0 0 20px rgba(0, 243, 255, 0.2); }
+            50% { box-shadow: inset 0 0 50px rgba(0, 243, 255, 0.6), 0 0 50px rgba(0, 243, 255, 0.6); }
+            100% { box-shadow: inset 0 0 20px rgba(0, 243, 255, 0.2), 0 0 20px rgba(0, 243, 255, 0.2); }
+        }
+
+        .ed-strength-meter {
+            width: 100%;
+            height: 12px;
+            background: #1e2233;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            border: 1px solid #2a2e45;
+        }
+        .ed-strength-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--alert-red);
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), background 0.4s ease;
+        }
+        .ed-sim-stats {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(15, 17, 26, 0.8);
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #2a2e45;
+            margin-bottom: 15px;
+        }
+        .ed-stat-box {
+            display: flex;
+            flex-direction: column;
+        }
+        .ed-stat-label {
+            font-size: 11px;
+            color: #8892b0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .ed-stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 4px;
+            transition: color 0.3s;
+        }
+        .ed-rules-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        .ed-rule {
+            font-size: 13.5px;
+            color: #8892b0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: color 0.3s;
+            background: rgba(42, 46, 69, 0.2);
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+        }
+        .ed-rule.ed-rule-pass {
+            color: var(--safe-green);
+            background: rgba(0, 255, 102, 0.05);
+            border-color: rgba(0, 255, 102, 0.2);
+        }
+        .ed-icon {
+            font-size: 14px;
+        }
+
+        /* Controles */
+        .ed-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .ed-input {
+            width: 100%;
+            padding: 15px;
+            background: #090a0f;
+            border: 1px solid #495175;
+            color: #fff;
+            border-radius: 6px;
+            font-family: 'Roboto', sans-serif;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border 0.3s;
+        }
+        .ed-input:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+        }
+        .ed-btn {
+            padding: 15px;
+            background: transparent;
+            border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+        .ed-btn:hover {
+            background: var(--neon-cyan);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+        }
+        .ed-status-msg {
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            min-height: 24px;
+            margin-top: 15px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* GUIA DE SEGURIDAD */
+        .ed-scroll-box {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 15px;
+        }
+        /* Custom Scrollbar */
+        .ed-scroll-box::-webkit-scrollbar { width: 8px; }
+        .ed-scroll-box::-webkit-scrollbar-track { background: #090a0f; border-radius: 4px; }
+        .ed-scroll-box::-webkit-scrollbar-thumb { background: #495175; border-radius: 4px; }
+        .ed-scroll-box::-webkit-scrollbar-thumb:hover { background: var(--neon-cyan); }
+
+        .ed-guide-card {
+            background: rgba(42, 46, 69, 0.3);
+            border: 1px solid #2a2e45;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .ed-guide-card h3 {
+            color: var(--neon-cyan);
+            margin-top: 0;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .ed-guide-card p, .ed-guide-card ul {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #b0b8c8;
+        }
+        .ed-guide-card ul { padding-left: 20px; }
+
+        /* QUIZ */
+        .ed-quiz-status {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: var(--neon-cyan);
+            font-family: 'Orbitron', sans-serif;
+        }
+        .ed-question {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        .ed-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .ed-option-btn {
+            text-align: left;
+            padding: 15px;
+            background: #1e2233;
+            border: 1px solid #495175;
+            color: var(--text-main);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Roboto', sans-serif;
+            font-size: 15px;
+        }
+        .ed-option-btn:hover:not(:disabled) {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 243, 255, 0.05);
+        }
+        .ed-option-btn:disabled {
+            cursor: default;
+        }
+        .ed-option-correct {
+            background: rgba(0, 255, 102, 0.2) !important;
+            border-color: var(--safe-green) !important;
+            color: #fff;
+        }
+        .ed-option-wrong {
+            background: rgba(255, 51, 51, 0.2) !important;
+            border-color: var(--alert-red) !important;
+            color: #fff;
+        }
+        .ed-quiz-result {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .ed-quiz-result h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="ed-wrapper">
+    <div class="ed-container">
+        
+        <!-- Cabecera -->
+        <div class="ed-header">
+            <h1 class="ed-title">Escudo Cibernético</h1>
+            <p class="ed-subtitle">Centro de Entrenamiento y Defensa Digital</p>
+        </div>
+
+        <!-- Pestañas de Navegación -->
+        <div class="ed-tabs">
+            <button class="ed-tab-btn ed-active" data-target="ed-tab-simulador">Simulador</button>
+            <button class="ed-tab-btn" data-target="ed-tab-guia">Guía de Seguridad</button>
+            <button class="ed-tab-btn" data-target="ed-tab-quiz">Quiz</button>
+        </div>
+
+        <!-- Contenedor Principal -->
+        <div class="ed-content-area">
+            
+            <!-- 1. PESTAÑA: SIMULADOR -->
+            <div id="ed-tab-simulador" class="ed-tab-content ed-active">
+                <div class="ed-arena" id="ed-arena-bg">
+                    <!-- Canvas para animación de ataques -->
+                    <canvas id="ed-malware-canvas" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:1;"></canvas>
+                    <div class="ed-server" id="ed-server-core">
+                        <div class="ed-server-light"></div>
+                        <div class="ed-server-light"></div>
+                        <div class="ed-server-light"></div>
+                    </div>
+                    <div class="ed-shield" id="ed-main-shield"></div>
+                    <!-- Capa de daño visual -->
+                    <div id="ed-damage-overlay" style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(255,51,51,0); z-index:4; pointer-events:none; transition: background 0.1s;"></div>
+                </div>
+
+                <div class="ed-controls">
+                    <input type="text" id="ed-password-input" class="ed-input" placeholder="Escribe tu contraseña y defiende el servidor en tiempo real..." autocomplete="off">
+                    
+                    <!-- Barra de progreso de fuerza -->
+                    <div class="ed-strength-meter">
+                        <div class="ed-strength-fill" id="ed-strength-fill"></div>
+                    </div>
+                    
+                    <!-- Indicadores de tiempo y estado -->
+                    <div class="ed-sim-stats">
+                        <div class="ed-stat-box">
+                            <span class="ed-stat-label">Resistencia a Fuerza Bruta:</span>
+                            <span class="ed-stat-value" id="ed-hack-time" style="color: var(--alert-red);">Cediendo...</span>
+                        </div>
+                        <div class="ed-stat-box" style="text-align: right;">
+                            <span class="ed-stat-label">Estado del Escudo:</span>
+                            <span class="ed-stat-value" id="ed-shield-status" style="color: var(--alert-red);">VULNERABLE</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Checklist de reglas (Basado en SURA e INTECO) -->
+                    <div class="ed-rules-list">
+                        <div class="ed-rule" id="rule-len"><span class="ed-icon">❌</span> Longitud mínima de 12 caracteres (ideal "passphrase" 20+)</div>
+                        <div class="ed-rule" id="rule-mix"><span class="ed-icon">❌</span> Incluir letras (a-z, A-Z), números y símbolos (!@#$)</div>
+                        <div class="ed-rule" id="rule-dict"><span class="ed-icon">❌</span> Evitar palabras comunes, secuencias (123) e info personal</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. PESTAÑA: GUÍA -->
+            <div id="ed-tab-guia" class="ed-tab-content">
+                <div class="ed-scroll-box">
+                    <div class="ed-guide-card">
+                        <h3>1. Longitud sobre Complejidad (Passphrases)</h3>
+                        <p>Según <strong>ConnectSafely</strong>, los expertos recomiendan crear "frases de contraseña" en lugar de palabras cortas. Una frase debe ser larga (aprox. 20 caracteres) formada por palabras aleatorias. Es mucho más segura contra ataques de fuerza bruta que una clave corta con símbolos complejos.</p>
+                    </div>
+                    <div class="ed-guide-card">
+                        <h3>2. Identidad Digital (SURA)</h3>
+                        <p>Tu identidad digital es una representación de información que describe exclusivamente a una persona en el entorno electrónico. Así como proteges tu hogar físico, debes proteger tus cuentas digitales (redes, bancos) usando contraseñas únicas para cada sitio.</p>
+                    </div>
+                    <div class="ed-guide-card">
+                        <h3>3. Peligros Actuales (INTECO)</h3>
+                        <ul>
+                            <li><strong>Ataque de Fuerza Bruta:</strong> Probar millones de combinaciones por segundo. Una clave de 6 caracteres en minúscula se descifra en 30 segundos.</li>
+                            <li><strong>Phishing:</strong> Fraude electrónico donde suplantan páginas web legitimas para robar tus datos.</li>
+                            <li><strong>Ataque por Diccionario:</strong> Programas que prueban una a una las palabras extraídas de diccionarios reales.</li>
+                        </ul>
+                    </div>
+                    <div class="ed-guide-card">
+                        <h3>4. Herramientas Aliadas</h3>
+                        <p>El uso de <strong>Administradores de Contraseñas</strong> (como KeePass o Kaspersky Password Manager) es recomendado por SURA e INTECO para gestionar claves complejas. Además, <strong>ConnectSafely</strong> destaca que el 52% de usuarios ya usa Autenticación Multifactor (MFA), añadiendo una capa vital de seguridad.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. PESTAÑA: QUIZ -->
+            <div id="ed-tab-quiz" class="ed-tab-content">
+                <div id="ed-quiz-container" class="ed-scroll-box">
+                    <!-- El contenido del quiz se genera vía JavaScript -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+/* =====================================================================
+   ENCAPSULAMIENTO JS: IIFE para evitar conflictos con otras librerías
+   ===================================================================== */
+(() => {
+    'use strict';
+
+    // ==========================================
+    // LÓGICA DE PESTAÑAS (TABS)
+    // ==========================================
+    const tabBtns = document.querySelectorAll('.ed-tab-btn');
+    const tabContents = document.querySelectorAll('.ed-tab-content');
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            // Remover activos
+            tabBtns.forEach(b => b.classList.remove('ed-active'));
+            tabContents.forEach(c => c.classList.remove('ed-active'));
+            
+            // Añadir activo al clickeado
+            btn.classList.add('ed-active');
+            const targetId = btn.getAttribute('data-target');
+            document.getElementById(targetId).classList.add('ed-active');
+        });
+    });
+
+    // ==========================================
+    // LÓGICA DEL SIMULADOR INTERACTIVO DE ESCUDO
+    // ==========================================
+    const inputPass = document.getElementById('ed-password-input');
+    const shield = document.getElementById('ed-main-shield');
+    const serverCore = document.getElementById('ed-server-core');
+    const canvas = document.getElementById('ed-malware-canvas');
+    const ctx = canvas.getContext('2d');
+    const strengthFill = document.getElementById('ed-strength-fill');
+    const hackTimeEl = document.getElementById('ed-hack-time');
+    const shieldStatusEl = document.getElementById('ed-shield-status');
+    const damageOverlay = document.getElementById('ed-damage-overlay');
+
+    // Reglas UI
+    const ruleLen = document.getElementById('rule-len');
+    const ruleMix = document.getElementById('rule-mix');
+    const ruleDict = document.getElementById('rule-dict');
+
+    // Listas de diccionario y patrones obvios
+    const badPasswords = ['123456', 'qwerty', 'password', '123456789', 'admin', '12345', '111111', '12345678'];
+    let currentScore = 0;
+
+    // Configurar Canvas y Redimensionamiento
+    function resizeCanvas() {
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Clase Malware (Ataques)
+    let particles = [];
+    class Malware {
+        constructor() {
+            this.reset();
+        }
+        reset() {
+            // Aparecen en los bordes
+            if (Math.random() > 0.5) {
+                this.x = Math.random() < 0.5 ? -10 : canvas.width + 10;
+                this.y = Math.random() * canvas.height;
+            } else {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() < 0.5 ? -10 : canvas.height + 10;
+            }
+            this.size = Math.random() * 2 + 1.5;
+            this.baseSpeed = Math.random() * 1.5 + 0.5;
+            this.color = '#ff3333';
+            this.calculateTrajectory();
+        }
+        calculateTrajectory() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const angle = Math.atan2(centerY - this.y, centerX - this.x);
+            // Si el escudo es fuerte, los ataques son más rápidos (intentando penetrar)
+            const speedMultiplier = 1 + (currentScore / 100); 
+            this.vx = Math.cos(angle) * (this.baseSpeed * speedMultiplier);
+            this.vy = Math.sin(angle) * (this.baseSpeed * speedMultiplier);
+        }
+        update() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const dist = Math.hypot(centerX - this.x, centerY - this.y);
+            
+            // El radio del escudo depende del score
+            const shieldRadius = currentScore > 0 ? (100 + (currentScore * 1.2)) / 2 : 0;
+
+            if (currentScore > 0 && dist < shieldRadius + this.size) {
+                // Bloqueado por el escudo
+                this.color = '#00f3ff'; // Cambia a color de energía desviada
+                this.vx *= -1; // Rebote
+                this.vy *= -1;
+            } else if (dist < 40) {
+                // Impacto en el servidor
+                if (currentScore < 30) {
+                    damageOverlay.style.background = 'rgba(255,51,51,0.3)';
+                    setTimeout(() => { damageOverlay.style.background = 'rgba(255,51,51,0)'; }, 80);
+                }
+                this.reset();
+            }
+
+            this.x += this.vx;
+            this.y += this.vy;
+
+            // Reiniciar si salen demasiado de los bordes
+            if (this.x < -50 || this.x > canvas.width + 50 || this.y < -50 || this.y > canvas.height + 50) {
+                this.reset();
+            }
+        }
+        draw() {
+            ctx.fillStyle = this.color;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = this.color;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0; // Reset para rendimiento
+        }
+    }
+
+    // Crear enjambre de malware
+    for(let i = 0; i < 40; i++) {
+        particles.push(new Malware());
+    }
+
+    // Bucle de Animación
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+            p.update();
+            p.draw();
+        });
+        requestAnimationFrame(animate);
+    }
+    animate(); // Iniciar motor gráfico
+
+    // Helpers UI
+    function updateRule(el, passed) {
+        if (passed) {
+            el.classList.add('ed-rule-pass');
+            el.querySelector('.ed-icon').textContent = '✅';
+        } else {
+            el.classList.remove('ed-rule-pass');
+            el.querySelector('.ed-icon').textContent = '❌';
+        }
+    }
+
+    function estimateTime(entropy) {
+        if (entropy < 28) return "Cuestión de Segundos";
+        if (entropy < 35) return "Unos Minutos";
+        if (entropy < 45) return "Varias Horas";
+        if (entropy < 60) return "Semanas / Meses";
+        if (entropy < 80) return "Cientos de Años";
+        return "Millones de Años";
+    }
+
+    // Evaluación en tiempo real (Keylogger local simulado)
+    inputPass.addEventListener('input', () => {
+        const pass = inputPass.value;
+        let score = 0;
+        let entropy = 0;
+        let charset = 0;
+
+        if (!pass) {
+            currentScore = 0;
+            shield.className = 'ed-shield';
+            shield.style.width = '150px';
+            shield.style.height = '150px';
+            serverCore.style.borderColor = '#495175';
+            strengthFill.style.width = '0%';
+            hackTimeEl.textContent = 'Cediendo...';
+            hackTimeEl.style.color = 'var(--alert-red)';
+            shieldStatusEl.textContent = 'VULNERABLE';
+            shieldStatusEl.style.color = 'var(--alert-red)';
+            updateRule(ruleLen, false);
+            updateRule(ruleMix, false);
+            updateRule(ruleDict, false);
+            particles.forEach(p => p.calculateTrajectory()); // Actualizar trayectorias
+            return;
+        }
+
+        // Análisis de Entropía
+        const hasLower = /[a-z]/.test(pass);
+        const hasUpper = /[A-Z]/.test(pass);
+        const hasNumber = /[0-9]/.test(pass);
+        const hasSymbol = /[^a-zA-Z0-9]/.test(pass);
+        
+        if (hasLower) charset += 26;
+        if (hasUpper) charset += 26;
+        if (hasNumber) charset += 10;
+        if (hasSymbol) charset += 32;
+
+        entropy = pass.length * Math.log2(charset || 1);
+        
+        // Check de Reglas
+        let mixPassed = (hasLower || hasUpper) && hasNumber && hasSymbol;
+        let lenPassed = pass.length >= 12;
+        
+        // Validar diccionarios y patrones comunes
+        const lowerPass = pass.toLowerCase();
+        const isCommon = badPasswords.includes(lowerPass);
+        const isSequential = /^[0-9]+$/.test(pass) || /^[a-z]+$/.test(lowerPass); // Solo números o solo letras sin mezclar
+        let dictPassed = !isCommon && !isSequential;
+
+        updateRule(ruleLen, lenPassed);
+        updateRule(ruleMix, mixPassed);
+        updateRule(ruleDict, dictPassed);
+
+        // Cálculo de Score (0 a 100)
+        score = Math.min(100, (entropy / 80) * 100);
+        
+        // Penalización dramática si es una clave de diccionario o patrón obvio
+        if (isCommon) score = Math.min(score, 5);
+        if (isSequential && pass.length < 15) score = Math.min(score, 15);
+
+        currentScore = score;
+        strengthFill.style.width = `${score}%`;
+
+        // Actualizar métricas visuales
+        hackTimeEl.textContent = estimateTime(entropy);
+        
+        // Escudo dinámico
+        let shieldSize = 100 + (score * 1.2); 
+        shield.style.width = `${shieldSize}px`;
+        shield.style.height = `${shieldSize}px`;
+
+        if (score < 35) {
+            shield.className = 'ed-shield ed-shield-weak';
+            strengthFill.style.background = 'var(--alert-red)';
+            hackTimeEl.style.color = 'var(--alert-red)';
+            shieldStatusEl.textContent = 'SISTEMA COMPROMETIDO';
+            shieldStatusEl.style.color = 'var(--alert-red)';
+            serverCore.style.borderColor = 'var(--alert-red)';
+        } else if (score < 75) {
+            shield.className = 'ed-shield ed-shield-medium';
+            strengthFill.style.background = 'var(--warn-yellow)';
+            hackTimeEl.style.color = 'var(--warn-yellow)';
+            shieldStatusEl.textContent = 'ESCUDO INESTABLE';
+            shieldStatusEl.style.color = 'var(--warn-yellow)';
+            serverCore.style.borderColor = 'var(--warn-yellow)';
+        } else {
+            shield.className = 'ed-shield ed-shield-strong';
+            strengthFill.style.background = 'var(--safe-green)';
+            hackTimeEl.style.color = 'var(--safe-green)';
+            shieldStatusEl.textContent = 'BLINDAJE MÁXIMO (SEGURO)';
+            shieldStatusEl.style.color = 'var(--neon-cyan)';
+            serverCore.style.borderColor = 'var(--neon-cyan)';
+        }
+
+        // Recalcular trayectorias de partículas basadas en el nuevo nivel de defensa
+        particles.forEach(p => p.calculateTrajectory());
+    });
+
+    // ==========================================
+    // LÓGICA DEL QUIZ (20 Preguntas de los PDFs)
+    // ==========================================
+    const questions = [
+        { q: "Según ConnectSafely, ¿Qué recomiendan los expertos de seguridad en lugar de simplemente una contraseña?", opts: ["Un patrón de dibujo", "Una frase de contraseña (Passphrase)", "Usar solo números"], ans: 1 },
+        { q: "ConnectSafely recomienda que la longitud ideal de una 'frase de contraseña' sea de aproximadamente:", opts: ["6 caracteres", "12 caracteres", "20 caracteres"], ans: 2 },
+        { q: "¿Por qué ConnectSafely aconseja NO usar la misma contraseña en varios sitios?", opts: ["Para ahorrar memoria", "Porque si hackean un sitio, intentarán usar la clave en otros", "Porque los navegadores no lo permiten"], ans: 1 },
+        { q: "Según Pew Research (en ConnectSafely), ¿Qué porcentaje de adultos online han usado autenticación de dos factores?", opts: ["10%", "52%", "99%"], ans: 1 },
+        { q: "Según Pew Research (en ConnectSafely), ¿Qué porcentaje de usuarios acepta que sus contraseñas son las mismas o muy similares?", opts: ["39%", "80%", "15%"], ans: 0 },
+        { q: "Según un estudio de la U. de Wichita (vía INTECO), ¿Cuál es el número medio de caracteres por contraseña en usuarios de 18-58 años?", opts: ["7 caracteres", "12 caracteres", "20 caracteres"], ans: 0 },
+        { q: "Según INTECO, ¿En qué consiste un ataque de 'fuerza bruta'?", opts: ["En engañar al usuario por teléfono", "Probar contraseñas sucesivas hasta encontrar la correcta", "Robar la computadora físicamente"], ans: 1 },
+        { q: "Según INTECO, ¿Qué es un 'keylogger'?", opts: ["Un antivirus", "Un generador de claves", "Un capturador que registra todas las pulsaciones del teclado"], ans: 2 },
+        { q: "En un ataque por diccionario (INTECO), el atacante...", opts: ["Busca la definición de tu clave", "Prueba palabras extraídas de diccionarios reales", "Traduce la clave al inglés"], ans: 1 },
+        { q: "Según INTECO, ¿Qué se debe hacer con las contraseñas por defecto de fábrica?", opts: ["Dejarlas por seguridad", "Cambiarlas inmediatamente", "Compartirlas con el técnico"], ans: 1 },
+        { q: "Según la guía de SURA, ¿Qué es la 'Identidad Digital'?", opts: ["Tu avatar en un videojuego", "Una colección de atributos que describen a una persona en un contexto electrónico", "El número de tu tarjeta gráfica"], ans: 1 },
+        { q: "¿Cuál de estos gestores de contraseñas es recomendado explícitamente en la guía de SURA?", opts: ["KeePass", "WordPad", "ChromePass"], ans: 0 },
+        { q: "ConnectSafely advierte sobre escribir la contraseña en:", opts: ["Un cuaderno bajo llave", "Una nota adhesiva en el monitor de pantalla", "Un archivo encriptado"], ans: 1 },
+        { q: "¿Qué es la autenticación multifactor según ConnectSafely?", opts: ["Tener múltiples contraseñas para un sitio", "Verificar tu identidad con un código enviado a un móvil", "Escribir la clave dos veces"], ans: 1 },
+        { q: "Según INTECO, el objetivo del 'phishing' es:", opts: ["Actualizar el sistema", "Obtener claves suplantando la identidad de una entidad de confianza", "Infectar el disco duro con juegos"], ans: 1 },
+        { q: "Para cambiar de contraseñas, INTECO aconseja:", opts: ["Usar secuencias lógicas como pasar de '01 Juitnx' a '02 Juitnx'", "No generar reglas secuenciales de cambio", "No cambiarlas nunca"], ans: 1 },
+        { q: "Según INTECO, ¿Qué es un programa 'sniffer'?", opts: ["Un perro robot", "Un espía de comunicaciones de red que obtiene datos de claves", "Un firewall avanzado"], ans: 1 },
+        { q: "Según SURA, el tiempo máximo recomendado para cambiar periódicamente una contraseña es:", opts: ["Cada 90 días", "Cada semana", "Cada 5 años"], ans: 0 },
+        { q: "SURA sugiere un truco basado en una frase que consiste en:", opts: ["Tomar la primera y última letra de una palabra", "Tomar las iniciales de cada palabra de una frase con significado propio", "Traducir la frase al latín"], ans: 1 },
+        { q: "Según la guía de SURA, para complementar la seguridad, ¿Qué recomiendan hacer con las vocales de una contraseña?", opts: ["Ponerlas en mayúscula", "Convertirlas en números o eliminarlas por completo", "Repetirlas dos veces"], ans: 1 }
+    ];
+
+    const quizContainer = document.getElementById('ed-quiz-container');
+    let currentQ = 0;
+    let score = 0;
+
+    function renderQuiz() {
+        // Mostrar resultados si terminó
+        if (currentQ >= questions.length) {
+            const percentage = (score / questions.length) * 100;
+            let color = 'var(--neon-cyan)';
+            let msg = '¡Excelente nivel de ciberseguridad!';
+            if(percentage < 60) {
+                color = 'var(--alert-red)';
+                msg = '¡Alerta! Tu identidad digital está en riesgo.';
+            } else if (percentage < 90) {
+                color = 'var(--warn-yellow)';
+                msg = 'Buen trabajo, pero debes repasar la Guía.';
+            }
+
+            quizContainer.innerHTML = `
+                <div class="ed-quiz-result">
+                    <h2 style="color: ${color}">Evaluación Completada</h2>
+                    <p style="font-size: 20px;">Puntuación: ${score} / ${questions.length} (${percentage}%)</p>
+                    <p style="color: #8892b0; margin-top: 20px;">${msg}</p>
+                    <button class="ed-btn" style="margin-top:30px" id="ed-retry-btn">Reintentar Evaluación</button>
+                </div>
+            `;
+            document.getElementById('ed-retry-btn').addEventListener('click', () => {
+                currentQ = 0;
+                score = 0;
+                renderQuiz();
+            });
+            return;
+        }
+
+        // Renderizar pregunta actual
+        const qData = questions[currentQ];
+        let html = `
+            <div class="ed-quiz-status">
+                <span>Protocolo de Seguridad</span>
+                <span>Pregunta ${currentQ + 1} de ${questions.length}</span>
+            </div>
+            <div class="ed-question">${qData.q}</div>
+            <div class="ed-options">
+        `;
+        
+        qData.opts.forEach((opt, index) => {
+            html += `<button class="ed-option-btn" data-index="${index}">${opt}</button>`;
+        });
+        
+        html += `</div>`;
+        quizContainer.innerHTML = html;
+
+        // Lógica de respuesta
+        const optionBtns = document.querySelectorAll('.ed-option-btn');
+        optionBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Deshabilitar todos los botones
+                optionBtns.forEach(b => b.disabled = true);
+                
+                const selected = parseInt(this.getAttribute('data-index'));
+                if (selected === qData.ans) {
+                    this.classList.add('ed-option-correct');
+                    score++;
+                } else {
+                    this.classList.add('ed-option-wrong');
+                    // Mostrar la correcta
+                    document.querySelector(`.ed-option-btn[data-index="${qData.ans}"]`).classList.add('ed-option-correct');
+                }
+
+                // Siguiente pregunta tras una breve pausa
+                setTimeout(() => {
+                    currentQ++;
+                    renderQuiz();
+                }, 1500);
+            });
+        });
+    }
+
+    // Inicializar Quiz
+    renderQuiz();
+
+})();
+</script>
+
+</body>
+</html>
